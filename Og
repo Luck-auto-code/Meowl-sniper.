@@ -1,0 +1,200 @@
+
+-- MEOWL SNIPER V3
+-- LocalScript - Roblox Studio
+
+local Players = game:GetService("Players")
+local UIS = game:GetService("UserInputService")
+local TextChatService = game:GetService("TextChatService")
+
+local player = Players.LocalPlayer
+
+local gui = Instance.new("ScreenGui")
+gui.Name = "MeowlSniper"
+gui.ResetOnSpawn = false
+gui.Parent = player.PlayerGui
+
+local main = Instance.new("Frame")
+main.Size = UDim2.fromOffset(330,340)
+main.Position = UDim2.new(.5,-165,.5,-170)
+main.BackgroundColor3 = Color3.fromRGB(20,25,40)
+main.Active = true
+main.Parent = gui
+
+Instance.new("UICorner",main).CornerRadius = UDim.new(0,15)
+
+-- FONDO
+local bg = Instance.new("ImageLabel")
+bg.Name = "SnowLeopardBackground"
+bg.Size = UDim2.fromScale(1,1)
+bg.BackgroundTransparency = 1
+bg.Image = "rbxassetid://0" -- PON AQUÍ TU IMAGEN SUBIDA
+bg.ScaleType = Enum.ScaleType.Crop
+bg.Parent = main
+
+Instance.new("UICorner",bg).CornerRadius = UDim.new(0,15)
+
+local overlay = Instance.new("Frame")
+overlay.Size = UDim2.fromScale(1,1)
+overlay.BackgroundColor3 = Color3.fromRGB(5,10,20)
+overlay.BackgroundTransparency = .35
+overlay.Parent = main
+
+Instance.new("UICorner",overlay).CornerRadius = UDim.new(0,15)
+
+local function button(txt,y,w,x)
+    local b = Instance.new("TextButton")
+    b.Size = UDim2.new(w,0,0,42)
+    b.Position = UDim2.new(x,0,0,y)
+    b.BackgroundColor3 = Color3.fromRGB(20,25,35)
+    b.TextColor3 = Color3.new(1,1,1)
+    b.Text = txt
+    b.TextSize = 16
+    b.Font = Enum.Font.GothamBold
+    b.Parent = main
+    b.ZIndex = 3
+    Instance.new("UICorner",b).CornerRadius = UDim.new(0,9)
+    return b
+end
+
+local title = Instance.new("TextLabel")
+title.Size = UDim2.new(1,0,0,45)
+title.BackgroundTransparency = 1
+title.Text = "Meowl Sniper"
+title.TextColor3 = Color3.new(1,1,1)
+title.TextSize = 25
+title.Font = Enum.Font.GothamBold
+title.ZIndex = 3
+title.Parent = main
+
+local activate = button("ACTIVATE",55,.88,.06)
+
+local code = Instance.new("TextBox")
+code.Size = UDim2.new(.88,0,0,45)
+code.Position = UDim2.new(.06,0,0,110)
+code.PlaceholderText = "CODE"
+code.Text = ""
+code.TextColor3 = Color3.new(1,1,1)
+code.BackgroundColor3 = Color3.fromRGB(25,30,45)
+code.TextSize = 17
+code.ClearTextOnFocus = false
+code.ZIndex = 3
+code.Parent = main
+Instance.new("UICorner",code)
+
+local minus = button("-",170,.2,.06)
+local count = button("1",170,.4,.3)
+local plus = button("+",170,.2,.74)
+local auto = button("AUTO CLAIM: OFF",225,.88,.06)
+
+local minimize = button("MINIMIZE",285,.88,.06)
+
+local active = false
+local autoEnabled = false
+local amount = 1
+
+local function color(b,on)
+    b.BackgroundColor3 = on
+        and Color3.fromRGB(20,170,75)
+        or Color3.fromRGB(20,25,35)
+end
+
+activate.MouseButton1Click:Connect(function()
+    active = not active
+    activate.Text = active and "ACTIVATE: ON" or "ACTIVATE"
+    color(activate,active)
+end)
+
+auto.MouseButton1Click:Connect(function()
+    autoEnabled = not autoEnabled
+    auto.Text = autoEnabled and "AUTO CLAIM: ON"
+        or "AUTO CLAIM: OFF"
+    color(auto,autoEnabled)
+end)
+
+plus.MouseButton1Click:Connect(function()
+    amount = math.min(100,amount+1)
+    count.Text = tostring(amount)
+end)
+
+minus.MouseButton1Click:Connect(function()
+    amount = math.max(1,amount-1)
+    count.Text = tostring(amount)
+end)
+
+-- MINIMIZAR
+local minimized = false
+
+minimize.MouseButton1Click:Connect(function()
+    minimized = not minimized
+
+    code.Visible = not minimized
+    activate.Visible = not minimized
+    minus.Visible = not minimized
+    plus.Visible = not minimized
+    count.Visible = not minimized
+    auto.Visible = not minimized
+    bg.Visible = not minimized
+    overlay.Visible = not minimized
+
+    main.Size = minimized
+        and UDim2.fromOffset(190,50)
+        or UDim2.fromOffset(330,340)
+
+    minimize.Size = minimized
+        and UDim2.fromOffset(170,35)
+        or UDim2.new(.88,0,0,42)
+
+    minimize.Position = minimized
+        and UDim2.fromOffset(10,8)
+        or UDim2.new(.06,0,0,285)
+
+    minimize.Text = minimized and "OPEN" or "MINIMIZE"
+end)
+
+-- MOVER PANEL
+local dragging = false
+local dragStart
+local startPos
+
+main.InputBegan:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1
+    or input.UserInputType == Enum.UserInputType.Touch then
+        dragging = true
+        dragStart = input.Position
+        startPos = main.Position
+    end
+end)
+
+UIS.InputChanged:Connect(function(input)
+    if dragging and (
+        input.UserInputType == Enum.UserInputType.MouseMovement
+        or input.UserInputType == Enum.UserInputType.Touch
+    ) then
+        local delta = input.Position - dragStart
+        main.Position = UDim2.new(
+            startPos.X.Scale,
+            startPos.X.Offset + delta.X,
+            startPos.Y.Scale,
+            startPos.Y.Offset + delta.Y
+        )
+    end
+end)
+
+UIS.InputEnded:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1
+    or input.UserInputType == Enum.UserInputType.Touch then
+        dragging = false
+    end
+end)
+
+-- CHAT
+local channels = TextChatService:WaitForChild("TextChannels")
+local general = channels:FindFirstChild("RBXGeneral")
+
+if general then
+    general.MessageReceived:Connect(function(message)
+        if active and message.Text ~= "" then
+            code.Text = message.Text
+        end
+    end)
+end
